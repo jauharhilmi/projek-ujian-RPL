@@ -1078,6 +1078,93 @@ body {
 .shopee-review-card.review-enter {
     animation: heroContentIn .55s ease both;
 }
+/* =========================================
+   DETAIL ANIMASI TAMBAHAN - RAFIF COPY CENTER
+   ========================================= */
+
+/* 1. Highlight & kursor berkedip untuk efek mengetik di Hero */
+.typing-highlight {
+    color: var(--primary-color);
+    border-right: 3px solid var(--secondary-color);
+    padding-right: 4px;
+    display: inline-block;
+    animation: cursorBlink 0.75s step-end infinite;
+}
+
+@keyframes cursorBlink {
+    0%, 100% { border-color: var(--secondary-color); }
+    50% { border-color: transparent; }
+}
+
+/* 2. Navbar menyusut dan lebih gelap saat halaman di-scroll */
+.navbar {
+    transition: background-color 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+.navbar .nav-container {
+    transition: height 0.35s ease;
+}
+
+.navbar.scrolled {
+    background-color: rgba(15, 23, 42, 0.94);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+}
+
+.navbar.scrolled .nav-container {
+    height: 58px;
+}
+
+/* 3. Badge mengambang lembut */
+.badge {
+    display: inline-block;
+    animation: softFloat 3.6s ease-in-out infinite;
+}
+
+/* 4. Denyut halus (pulse) pada tombol WhatsApp */
+@keyframes waPulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.55);
+    }
+    70% {
+        box-shadow: 0 0 0 12px rgba(37, 211, 102, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(37, 211, 102, 0);
+    }
+}
+
+.btn-whatsapp {
+    animation: waPulse 2.4s infinite;
+}
+
+/* 5. Bintang ulasan beranimasi berurutan saat kartu disentuh kursor */
+.shopee-review-card .stars-sm i {
+    display: inline-block;
+}
+
+.shopee-review-card:hover .stars-sm i {
+    animation: starPop 0.45s ease forwards;
+}
+
+.shopee-review-card:hover .stars-sm i:nth-child(1) { animation-delay: 0s; }
+.shopee-review-card:hover .stars-sm i:nth-child(2) { animation-delay: 0.06s; }
+.shopee-review-card:hover .stars-sm i:nth-child(3) { animation-delay: 0.12s; }
+.shopee-review-card:hover .stars-sm i:nth-child(4) { animation-delay: 0.18s; }
+.shopee-review-card:hover .stars-sm i:nth-child(5) { animation-delay: 0.24s; }
+
+@keyframes starPop {
+    0% {
+        transform: scale(1) rotate(0deg);
+    }
+    50% {
+        transform: scale(1.35) rotate(10deg);
+        color: #fde047;
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+    }
+}
 
 /* Hormati pengaturan aksesibilitas pengguna */
 @media (prefers-reduced-motion: reduce) {

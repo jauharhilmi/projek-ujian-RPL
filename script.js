@@ -9,11 +9,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const ctx = canvas?.getContext('2d');
 
     if (canvas && ctx) {
+        const mouse = {
+            x: null,
+            y: null,
+            radius: 150
+        };
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        }, { passive: true });
+
+        window.addEventListener('mouseleave', () => {
+            mouse.x = null;
+            mouse.y = null;
+        });
         let particles = [];
         let width = window.innerWidth;
         let height = window.innerHeight;
         let animationFrame;
         let lastFrame = 0;
+    
 
         const particleCount = Math.min(
             220,
@@ -163,7 +179,18 @@ document.addEventListener('DOMContentLoaded', () => {
        2. SCROLL REVEAL ANIMATION
     ========================================= */
 
+    /* =========================================
+       2. SCROLL REVEAL (STAGGERED) & NAVBAR
+    ========================================= */
+
+    // Atur jeda bertahap antar kartu layanan (120ms per kartu)
+    const serviceCards = document.querySelectorAll('.card-service.reveal');
+    serviceCards.forEach((card, index) => {
+        card.style.setProperty('--reveal-delay', `${index * 120}ms`);
+    });
+
     const revealElements = document.querySelectorAll('.reveal');
+    const navbar = document.querySelector('.navbar');
 
     function revealOnScroll() {
         const windowHeight = window.innerHeight;
@@ -171,10 +198,14 @@ document.addEventListener('DOMContentLoaded', () => {
         revealElements.forEach(element => {
             const revealTop = element.getBoundingClientRect().top;
 
-            if (revealTop < windowHeight - 100) {
+            if (revealTop < windowHeight - 90) {
                 element.classList.add('active');
             }
         });
+
+        if (navbar) {
+            navbar.classList.toggle('scrolled', window.scrollY > 50);
+        }
     }
 
     window.addEventListener('scroll', revealOnScroll, {
@@ -381,10 +412,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 String(now.getDate()).padStart(2, '0')
             ].join('-');
 
-            // Membuat elemen ulasan
+            // Membuat elemen ulasan dengan animasi masuk (review-enter)
             const card = document.createElement('div');
 
-            card.className = 'shopee-review-card';
+            card.className = 'shopee-review-card review-enter';
 
             card.setAttribute('data-rating', rating);
             card.setAttribute(
@@ -596,7 +627,64 @@ ${messageValue}`;
             contactForm.reset();
 
         });
+        
     }
+    /* =========================================
+       7. TYPING EFFECT PADA HERO (#typingText)
+    ========================================= */
+
+    const typingEl = document.getElementById('typingText');
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (typingEl && !prefersReducedMotion) {
+        // Daftar kata/layanan yang akan berganti-ganti
+        const phrases = [
+            'Fotokopi Kilat',
+            'Print & Jilid',
+            'Pulsa & Paket Data',
+            'ATK & Seluler'
+        ];
+
+        let phraseIndex = 0; // Melacak urutan kata dalam array
+        let charIndex = 0;   // Melacak jumlah huruf yang sedang tampil
+        let isDeleting = false; // Status apakah sedang mengetik atau menghapus
+
+        function runTyping() {
+            const currentPhrase = phrases[phraseIndex];
+
+            if (isDeleting) {
+                // Kurangi 1 huruf dari belakang
+                charIndex--;
+                typingEl.textContent = currentPhrase.slice(0, charIndex) || '\u00A0';
+            } else {
+                // Tambah 1 huruf ke depan
+                charIndex++;
+                typingEl.textContent = currentPhrase.slice(0, charIndex);
+            }
+
+            // Kecepatan mengetik (110ms) vs menghapus (55ms)
+            let delay = isDeleting ? 55 : 110;
+
+            // Jika seluruh kata sudah selesai diketik
+            if (!isDeleting && charIndex === currentPhrase.length) {
+                delay = 1600; // Berhenti 1,6 detik agar pengunjung sempat membaca
+                isDeleting = true;
+            } 
+            // Jika seluruh huruf sudah habis terhapus
+            else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                phraseIndex = (phraseIndex + 1) % phrases.length; // Lanjut ke kata berikutnya
+                delay = 350; // Jeda 0,35 detik sebelum mengetik kata baru
+            }
+
+            setTimeout(runTyping, delay);
+        }
+
+        // Mulai efek mengetik setelah jeda 700ms agar selaras dengan animasi masuk Hero
+        setTimeout(runTyping, 700);
+    }
+    
+    
 
 });
 
