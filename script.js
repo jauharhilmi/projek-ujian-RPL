@@ -38,6 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const connectionDistance = 180;
         const speed = 0.65;
+        
 
         function resizeCanvas() {
             width = window.innerWidth;
@@ -68,10 +69,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        function drawParticles() {
+    function drawParticles() {
             ctx.clearRect(0, 0, width, height);
 
-            // Gambar titik
+            // Gambar titik dan hubungkan ke kursor mouse
             particles.forEach(p => {
                 p.x += p.vx;
                 p.y += p.vy;
@@ -81,7 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (p.y < 0 || p.y > height) p.vy *= -1;
 
                 ctx.beginPath();
-                ctx.arc(p.x, p.y, p.radius *1.3, 0, Math.PI * 2);
+                ctx.arc(p.x, p.y, p.radius * 1.3, 0, Math.PI * 2);
 
                 ctx.fillStyle = '#38bdf8';
                 ctx.shadowBlur = 12;
@@ -89,6 +90,24 @@ document.addEventListener('DOMContentLoaded', () => {
                 ctx.fill();
 
                 ctx.shadowBlur = 0;
+
+                // Hubungkan partikel ke kursor mouse jika dalam radius
+                if (mouse.x !== null && mouse.y !== null) {
+                    const dxMouse = p.x - mouse.x;
+                    const dyMouse = p.y - mouse.y;
+                    const distMouse = Math.sqrt(dxMouse * dxMouse + dyMouse * dyMouse);
+
+                    if (distMouse < mouse.radius) {
+                        const mouseOpacity = 1 - distMouse / mouse.radius;
+
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(mouse.x, mouse.y);
+                        ctx.strokeStyle = `rgba(255, 118, 92, ${mouseOpacity * 0.65})`;
+                        ctx.lineWidth = 1.2;
+                        ctx.stroke();
+                    }
+                }
             });
 
             // Hubungkan titik yang berdekatan
